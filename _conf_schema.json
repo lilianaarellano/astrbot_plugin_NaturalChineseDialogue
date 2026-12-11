@@ -1,0 +1,26 @@
+{
+  "enabled": {
+    "type": "bool",
+    "default": true,
+    "description": "允许其他插件调用「自然中文对话」规则块",
+    "hint": "关掉后 core.build_block() 仍可返回内容，但调用方读取本配置时不注入（双保险）"
+  },
+  "include_examples": {
+    "type": "bool",
+    "default": true,
+    "description": "规则块里是否附带「改前 → 改后」示例",
+    "hint": "示例比抽象禁令更能约束模型；关掉可省 token"
+  },
+  "extra_bans": {
+    "type": "list",
+    "default": [],
+    "description": "额外禁用词/句式（本机追加）",
+    "hint": "例如某个群的黑话、某人反复说的口癖；填词条即可，会自动拼进规则块"
+  },
+  "max_chars": {
+    "type": "int",
+    "default": 4000,
+    "description": "规则块最大字符数",
+    "hint": "超出会被截断并加省略号；0 表示不限。2026-11-29 由 3400 提到 4000：二轮同步加入格言体、引用后复述、连排同一起头、标志物配额后，完整块 3768 字，3400 会切掉示例段"
+  }
+}
