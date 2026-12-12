@@ -1,6 +1,6 @@
 name: astrbot_plugin_shuorenhua
 display_name: 自然中文对话
 desc: 中文对话「去 AI 味」规则提供者（原名「说人话」）：把对话语感的硬规则（不表演、不交付凭据、不说套话、防八股）整理成可注入的规则块，按回复长度分 mini/short/full 三层注入；IM 场景下明确禁止括号动作与旁白。
-version: 0.4.1
+version: 0.4.2
 author: lilianaarellano
 repo: https://github.com/lilianaarellano/astrbot_plugin_NaturalChineseDialogue

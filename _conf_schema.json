@@ -3,7 +3,7 @@
     "type": "bool",
     "default": true,
     "description": "允许其他插件调用「自然中文对话」规则块",
-    "hint": "关掉后 core.build_block() 仍可返回内容，但 woya 读取本配置时不注入（双保险）"
+    "hint": "关掉后 core.build_block() 仍可返回内容，但调用方读取本配置时不注入（双保险）"
   },
   "extra_bans": {
     "type": "list",

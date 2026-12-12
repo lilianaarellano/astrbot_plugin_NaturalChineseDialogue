@@ -21,7 +21,7 @@ from .core import RULES, build_block, scan
     "astrbot_plugin_shuorenhua",
     "lead",
     "自然中文对话：中文对话去 AI 味的规则提供者",
-    "0.4.1",
+    "0.4.2",
 )
 class ShuorenHua(Star):
     def __init__(self, context: Context, config: dict | None = None):
