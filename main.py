@@ -21,7 +21,7 @@ from .core import RULES, build_block, scan
     "astrbot_plugin_shuorenhua",
     "lead",
     "自然中文对话：中文对话去 AI 味的规则提供者",
-    "0.4.0",
+    "0.4.1",
 )
 class ShuorenHua(Star):
     def __init__(self, context: Context, config: dict | None = None):
@@ -32,8 +32,7 @@ class ShuorenHua(Star):
         try:
             block = build_block(
                 extra_bans=self.config.get("extra_bans") or [],
-                include_examples=bool(self.config.get("include_examples", True)),
-                max_chars=int(self.config.get("max_chars", 2400) or 0),
+                max_chars=int(self.config.get("max_chars", 3900) or 0),
             )
             logger.info(
                 f"[自然中文对话] 已就位：规则块 {len(block)} 字，"

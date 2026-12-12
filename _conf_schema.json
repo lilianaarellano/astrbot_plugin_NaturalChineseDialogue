@@ -3,13 +3,7 @@
     "type": "bool",
     "default": true,
     "description": "允许其他插件调用「自然中文对话」规则块",
-    "hint": "关掉后 core.build_block() 仍可返回内容，但调用方读取本配置时不注入（双保险）"
-  },
-  "include_examples": {
-    "type": "bool",
-    "default": true,
-    "description": "规则块里是否附带「改前 → 改后」示例",
-    "hint": "示例比抽象禁令更能约束模型；关掉可省 token"
+    "hint": "关掉后 core.build_block() 仍可返回内容，但 woya 读取本配置时不注入（双保险）"
   },
   "extra_bans": {
     "type": "list",
@@ -19,8 +13,8 @@
   },
   "max_chars": {
     "type": "int",
-    "default": 4000,
+    "default": 3900,
     "description": "规则块最大字符数",
-    "hint": "超出会被截断并加省略号；0 表示不限。2026-11-29 由 3400 提到 4000：二轮同步加入格言体、引用后复述、连排同一起头、标志物配额后，完整块 3768 字，3400 会切掉示例段"
+    "hint": "超出会被截断并加省略号；0 表示不限。2026-12-12 起 full 块 3,694 字（示例已内联进 rules/fish），3900 足够、不再截断"
   }
 }

@@ -4,11 +4,10 @@
 规则正文不再写在代码里，而是放在同目录的 `rules/` 下：
 
     rules/base.txt      场景规则（不表演 / 不交付 / 会接话 / 不说套话 / 不端着 …）
-    rules/fish.txt      鱼八股速查表（A1–A10 短句层 / B1–B14 长文层）
-    rules/examples.txt  改前 → 改后
-    rules/check.txt     开口前五问
+    rules/fish.txt      鱼八股速查表（A1–A9 / C1–C4 高频；B1–B14 长文层；示例已内联进每条）
+    rules/check.txt     开口前六问
 
-改规则只动 `rules/*.txt`，不用碰 Python；想换一套规则，替换这四个文件即可。
+改规则只动 `rules/*.txt`，不用碰 Python；想换一套规则，替换这三个文件即可。
 **必须整个目录一起复制**（core.py + rules/），只拷 core.py 会因缺文件而明确报错。
 
 除这个目录依赖外仍是**零第三方依赖**：不 import astrbot，任何进程都能按文件路径加载调用。
@@ -31,11 +30,10 @@ from typing import Iterable, List
 
 RULES_DIR = Path(__file__).resolve().parent / "rules"
 
-# 四个块的文件名 -> 模块内名字。顺序固定，便于自检与替换。
+# 三个块的文件名 -> 模块内名字。顺序固定，便于自检与替换。
 _RULE_FILES = {
     "base": "base.txt",
     "fish": "fish.txt",
-    "examples": "examples.txt",
     "check": "check.txt",
 }
 
@@ -62,7 +60,6 @@ _RULES = _load_rules()
 
 BASE = _RULES["base"]
 FISH = _RULES["fish"]
-EXAMPLES = _RULES["examples"]
 CHECK = _RULES["check"]
 
 # 兼容旧引用（早期版本用 RULES 指代 BASE）
@@ -93,13 +90,12 @@ SYNC_EXCLUDE = {
 def verify_no_im_excluded(texts: dict[str, str] | None = None) -> List[str]:
     """检查规则块里有没有混进「只在表演文体成立」的内容。
 
-    返回命中的字符串（空列表 = 干净）。`texts` 不传时检查本模块已加载的四块。
+    返回命中的字符串（空列表 = 干净）。`texts` 不传时检查本模块已加载的三块。
     """
     if texts is None:
         texts = {
             "BASE": BASE,
             "FISH": FISH,
-            "EXAMPLES": EXAMPLES,
             "CHECK": CHECK,
         }
     hits: List[str] = []
@@ -132,9 +128,9 @@ def build_block(
     """返回可直接拼进 system 的规则块（空串 = 不注入）。
 
     tier:
-      - "full"  全部（base + fish + check + examples），约 3.7 KB
-      - "short" 只有 base + check，约 2.3 KB——短回复用，B 层和示例不塞
-      - "mini"  只有 check，约 0.2 KB——极短回复
+      - "full"  全部（base + fish + check），约 3.3 KB；示例已内联进 fish 每条
+      - "short" 只有 base + check，约 2.9 KB——短回复用，B 层不塞
+      - "mini"  只有 check，约 0.4 KB——极短回复
 
     `extra_bans` 追加自定义禁用词/句式（本群黑话、某人口癖）。
     结果对同一组参数**逐字节稳定**，可以安全放进 system 前缀（不破 KV 缓存）。
@@ -150,8 +146,6 @@ def build_block(
     bans = _norm_bans(extra_bans)
     if bans:
         parts.insert(1, "■ 额外禁用（本机追加）：" + "、".join(bans))
-    if include_examples and t == "full":
-        parts.append(EXAMPLES.strip())
 
     text = "\n\n".join(parts)
     try:
@@ -171,6 +165,16 @@ _PATTERNS = [
     ("A2 认账官腔", re.compile(
         r"(这条我认|这话我认|这话认|我认了?[，,]?(?=[^。！？]{0,6}(好听的|难听的))"
         r"|我记下了|我记住了|这话我收下|记进待办)")),
+    # C2 听评官腔（2026-12-11）：先给对方的发言打满意度、再往下说。
+    # 与 A2 同族，区别是姿态「我批准了/我欣赏」，不是「我收到了」。
+    ("C2 听评官腔", re.compile(
+        r"(这[句话]我(爱听|喜欢听|赞成)|这话(在理|说得对|说到心坎)|这句(中听|在理))")),
+    # C3 洋词腔（2026-12-12）：中文回复里主动夹英文单词/缩写。
+    # 判据在规则正文：把英文词换成中文，对方少拿到信息吗？没少就是多余的。
+    # 这里只覆盖最常见的口语洋词；引用原话、专有名词、对方先用的术语由正文豁免，扫描不作区分。
+    ("C3 洋词腔", re.compile(
+        r"(?<![A-Za-z])(OK|ok|Nice|nice|yyds|emo|critic[s]?|key|YEP|yep|LOL|lol|gg|GG"
+        r"|OMG|omg|fine|good|sure|sorry|thanks|thx|nb|NB|pick|win)(?![A-Za-z])")),
     ("A3 总结癖", re.compile(r"(讲的其实是|归根结底|说到底就是|总结一下)")),
     ("A5 口头禅", re.compile(r"(麻了|神了|绷不住了|笑死|离谱)")),
     ("A6 固定句式", re.compile(r"(不是[^。]{1,20}而是|首先[，,]|其次[，,]|值得一提的是|总的来说|某种程度上)")),
